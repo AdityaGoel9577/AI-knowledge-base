@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Documents — AI Knowledge Base{% endblock %}
+{% block content %}
+
+<div class="mb-7">
+  <h2 class="text-[28px] font-semibold text-on-surface tracking-tight leading-tight">My Documents</h2>
+  <p class="text-sm text-secondary mt-1">Upload and manage your knowledge sources.</p>
+</div>
+
+{# Upload zone #}
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl mb-6">
+  <form method="post" action="{{ url_for('documents.list_documents_view') }}"
+        enctype="multipart/form-data" class="p-6">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="border-2 border-dashed border-outline-variant rounded-xl flex flex-col items-center justify-center py-10 px-6 text-center bg-surface hover:bg-primary/5 transition-colors group">
+      <div class="w-14 h-14 rounded-full bg-primary/10 flex items-center justify-center mb-3 group-hover:scale-105 transition-transform duration-200">
+        <span class="material-symbols-outlined text-primary leading-none" style="font-size:30px">cloud_upload</span>
+      </div>
+      <h3 class="text-base font-semibold text-on-surface mb-1">Drag &amp; drop or browse</h3>
+      <p class="text-sm text-secondary mb-4">PDF, DOCX, TXT, or Markdown &mdash; max 20 MB</p>
+      <label class="bg-primary text-on-primary px-4 py-2 rounded text-xs font-medium hover:bg-primary-container hover:text-on-primary-container transition-colors cursor-pointer">
+        Browse Files
+        <input type="file" id="file-input" name="file"
+               accept=".pdf,.docx,.txt,.md,.markdown" required class="sr-only">
+      </label>
+      <div id="file-feedback" class="text-xs text-error mt-2 hidden"></div>
+    </div>
+    <div class="flex justify-end mt-4">
+      <button type="submit"
+              class="flex items-center gap-2 bg-primary text-on-primary px-5 py-2.5 rounded text-sm font-medium hover:bg-primary-container hover:text-on-primary-container transition-colors">
+        <span class="material-symbols-outlined leading-none" style="font-size:18px">upload</span>Upload
+      </button>
+    </div>
+  </form>
+</div>
+
+{# Document list #}
+{% if documents %}
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden">
+  <div class="px-5 py-4 border-b border-outline-variant">
+    <h3 class="text-sm font-semibold text-on-surface">Your Documents</h3>
+  </div>
+  <div class="divide-y divide-outline-variant">
+    {% for doc in documents %}
+    <div class="flex items-center gap-4 px-5 py-4 hover:bg-surface-container-low transition-colors group">
+      <div class="w-10 h-12 rounded bg-surface-container-low border border-outline-variant/60 flex items-center justify-center flex-shrink-0">
+        <span class="material-symbols-outlined text-secondary leading-none" style="font-size:20px">description</span>
+      </div>
+      <div class="flex-1 min-w-0">
+        <div class="text-sm font-medium text-on-surface truncate">{{ doc.display_name }}</div>
+        <div class="text-xs font-mono text-secondary mt-0.5">
+          {{ (doc.filesize / 1024) | round(1) }} KB &bull; {{ doc.upload_date.strftime('%b %d, %Y') }}
+        </div>
+      </div>
+      <div class="flex items-center gap-2 flex-shrink-0">
+        <a href="{{ url_for('chat.new_chat') }}?doc={{ doc.id }}"
+           class="flex items-center gap-1.5 px-3 py-1.5 border border-outline-variant rounded text-xs font-medium text-secondary hover:bg-primary hover:text-on-primary hover:border-primary transition-colors">
+          <span class="material-symbols-outlined leading-none" style="font-size:15px">chat</span>Chat
+        </a>
+        <form method="post" action="{{ url_for('documents.delete', doc_id=doc.id) }}" class="inline">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit"
+                  data-confirm="Delete '{{ doc.display_name }}'? This cannot be undone."
+                  class="flex items-center justify-center w-8 h-8 rounded text-secondary hover:bg-error-container hover:text-on-error-container transition-colors opacity-0 group-hover:opacity-100">
+            <span class="material-symbols-outlined leading-none" style="font-size:18px">delete</span>
+          </button>
+        </form>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+{% else %}
+<div class="flex flex-col items-center text-center py-16">
+  <span class="material-symbols-outlined text-outline mb-4" style="font-size:52px">upload_file</span>
+  <h3 class="text-base font-semibold text-on-surface mb-1">No documents yet</h3>
+  <p class="text-sm text-secondary">Upload your first document to get started.</p>
+</div>
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Chats — AI Knowledge Base{% endblock %}
+{% block content %}
+
+<div class="mb-7">
+  <h2 class="text-[28px] font-semibold text-on-surface tracking-tight leading-tight">My Chats</h2>
+  <p class="text-sm text-secondary mt-1">Start or continue conversations with your documents.</p>
+</div>
+
+{# New chat form #}
+{% if documents %}
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-5 mb-6">
+  <h3 class="text-sm font-semibold text-on-surface mb-3">Start a New Chat</h3>
+  <form method="post" action="{{ url_for('chat.new_chat') }}" class="flex gap-3">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <select name="document_id" required
+            class="flex-1 px-3 py-2.5 bg-surface-container-lowest border border-outline-variant rounded text-sm text-on-surface focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none min-w-0">
+      <option value="" disabled {% if not preselect %}selected{% endif %}>Select a document…</option>
+      {% for doc in documents %}
+      <option value="{{ doc.id }}" {% if preselect == doc.id %}selected{% endif %}>{{ doc.display_name }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit"
+            class="flex items-center gap-2 bg-primary text-on-primary px-5 py-2.5 rounded text-sm font-medium hover:bg-primary-container hover:text-on-primary-container transition-colors flex-shrink-0">
+      <span class="material-symbols-outlined leading-none" style="font-size:18px">add</span>Start Chat
+    </button>
+  </form>
+</div>
+{% else %}
+<div class="flex items-start gap-3 px-4 py-3 rounded-lg border bg-surface-container text-on-surface border-outline-variant text-sm mb-6">
+  <span class="material-symbols-outlined text-secondary leading-none mt-0.5" style="font-size:18px">info</span>
+  <span>
+    <a href="{{ url_for('documents.list_documents_view') }}" class="text-primary font-medium hover:underline">Upload a document</a>
+    first to start chatting.
+  </span>
+</div>
+{% endif %}
+
+{# Chat list #}
+{% if chats %}
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden">
+  <div class="divide-y divide-outline-variant">
+    {% for chat in chats %}
+    <div class="flex items-center gap-4 px-5 py-4 hover:bg-surface-container-low transition-colors group">
+      <a href="{{ url_for('chat.view_chat', chat_id=chat.id) }}" class="flex-1 min-w-0 flex items-start gap-3">
+        <span class="material-symbols-outlined text-outline leading-none mt-0.5 flex-shrink-0" style="font-size:20px">chat</span>
+        <div class="min-w-0">
+          <div class="text-sm font-medium text-on-surface truncate">{{ chat.title }}</div>
+          <div class="text-xs text-secondary mt-0.5 flex items-center gap-1">
+            <span class="material-symbols-outlined leading-none" style="font-size:13px">description</span>
+            <span class="truncate">{{ chat.document.display_name }}</span>
+            <span>&bull;</span>
+            <span class="flex-shrink-0">{{ chat.updated_at.strftime('%b %d, %Y') }}</span>
+          </div>
+        </div>
+      </a>
+      <form method="post" action="{{ url_for('chat.delete', chat_id=chat.id) }}"
+            class="flex-shrink-0" onclick="event.stopPropagation()">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit"
+                data-confirm="Delete this chat and all its messages?"
+                class="flex items-center justify-center w-8 h-8 rounded text-secondary hover:bg-error-container hover:text-on-error-container transition-colors opacity-0 group-hover:opacity-100">
+          <span class="material-symbols-outlined leading-none" style="font-size:18px">delete</span>
+        </button>
+      </form>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% else %}
+<div class="flex flex-col items-center text-center py-16">
+  <span class="material-symbols-outlined text-outline mb-4" style="font-size:52px">chat</span>
+  <h3 class="text-base font-semibold text-on-surface mb-1">No chats yet</h3>
+  <p class="text-sm text-secondary">Start a chat by selecting a document above.</p>
+</div>
+{% endif %}
+
+{% endblock %}

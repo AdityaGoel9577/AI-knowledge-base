@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Sign Up — AI Knowledge Base{% endblock %}
+{% block content %}
+<div class="bg-surface-container-lowest rounded-xl border border-outline-variant shadow-sm p-8">
+  <div class="flex flex-col items-center mb-7">
+    <div class="w-10 h-10 rounded-full bg-primary flex items-center justify-center mb-3">
+      <span class="material-symbols-outlined text-on-primary leading-none" style="font-size:22px;font-variation-settings:'FILL' 1">auto_awesome</span>
+    </div>
+    <h1 class="text-xl font-semibold text-on-surface tracking-tight">AI Knowledge Base</h1>
+    <p class="text-sm text-secondary mt-1">Create your account</p>
+  </div>
+
+  <form method="post" action="{{ url_for('auth.signup') }}" class="space-y-4">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <div>
+      <label class="block text-xs font-medium text-on-surface mb-1.5" for="username">Username</label>
+      <input type="text" id="username" name="username"
+             class="w-full px-3 py-2.5 bg-surface-container-lowest border border-outline-variant rounded text-sm text-on-surface placeholder-on-surface-variant focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition-colors"
+             required autofocus maxlength="80" autocomplete="username">
+    </div>
+
+    <div>
+      <label class="block text-xs font-medium text-on-surface mb-1.5" for="email">Email</label>
+      <input type="email" id="email" name="email"
+             class="w-full px-3 py-2.5 bg-surface-container-lowest border border-outline-variant rounded text-sm text-on-surface placeholder-on-surface-variant focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition-colors"
+             required maxlength="120" autocomplete="email">
+    </div>
+
+    <div>
+      <label class="block text-xs font-medium text-on-surface mb-1.5" for="signup-password">Password</label>
+      <div class="relative">
+        <input type="password" id="signup-password" name="password"
+               class="w-full px-3 py-2.5 pr-11 bg-surface-container-lowest border border-outline-variant rounded text-sm text-on-surface placeholder-on-surface-variant focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition-colors"
+               required minlength="8" autocomplete="new-password">
+        <button type="button" data-pw-toggle="signup-password" tabindex="-1"
+                class="absolute right-3 top-1/2 -translate-y-1/2 text-secondary hover:text-on-surface transition-colors">
+          <span class="material-symbols-outlined leading-none" style="font-size:20px">visibility</span>
+        </button>
+      </div>
+      <p class="text-xs text-secondary mt-1.5">At least 8 characters.</p>
+    </div>
+
+    <button type="submit"
+            class="w-full bg-primary text-on-primary py-2.5 rounded text-sm font-medium hover:bg-primary-container hover:text-on-primary-container transition-colors mt-2 active:scale-[0.99]">
+      Create Account
+    </button>
+  </form>
+
+  <p class="text-center text-xs text-secondary mt-6">
+    Already have an account?
+    <a href="{{ url_for('auth.login') }}" class="text-primary font-medium hover:underline">Sign in</a>
+  </p>
+</div>
+{% endblock %}

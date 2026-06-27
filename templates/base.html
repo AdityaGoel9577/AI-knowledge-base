@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}AI Knowledge Base{% endblock %}</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = {
+      theme: { extend: {
+        colors: {
+          "primary": "#003ec7", "on-primary": "#ffffff",
+          "primary-container": "#0052ff", "on-primary-container": "#dfe3ff",
+          "secondary": "#505f76", "on-secondary": "#ffffff",
+          "secondary-container": "#d0e1fb", "on-secondary-container": "#54647a",
+          "tertiary": "#952200", "tertiary-container": "#bf3003",
+          "error": "#ba1a1a", "on-error": "#ffffff",
+          "error-container": "#ffdad6", "on-error-container": "#93000a",
+          "background": "#f7f9fb", "surface": "#f7f9fb",
+          "surface-container-lowest": "#ffffff",
+          "surface-container-low": "#f2f4f6",
+          "surface-container": "#eceef0",
+          "surface-container-high": "#e6e8ea",
+          "surface-container-highest": "#e0e3e5",
+          "on-surface": "#191c1e", "on-surface-variant": "#434656",
+          "outline": "#737688", "outline-variant": "#c3c5d9",
+          "accent-magic": "#7c3aed"
+        },
+        fontFamily: { sans: ["Inter","sans-serif"], mono: ["JetBrains Mono","monospace"] },
+        borderRadius: {
+          DEFAULT: "0.5rem", sm: "0.25rem", md: "0.75rem",
+          lg: "1rem", xl: "1.5rem", full: "9999px"
+        }
+      }}
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="bg-surface text-on-surface font-sans antialiased">
+
+{% if current_user.is_authenticated %}
+  {# ── Fixed left sidebar ── #}
+  <aside id="sidebar" class="fixed left-0 top-0 h-screen w-64 bg-surface-container-lowest border-r border-outline-variant flex flex-col z-40 -translate-x-full md:translate-x-0 transition-transform duration-300">
+    <div class="flex items-center gap-3 px-4 py-5 border-b border-outline-variant flex-shrink-0">
+      <div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center flex-shrink-0">
+        <span class="material-symbols-outlined text-on-primary leading-none" style="font-size:18px;font-variation-settings:'FILL' 1">auto_awesome</span>
+      </div>
+      <div class="min-w-0">
+        <div class="text-sm font-semibold text-primary leading-tight tracking-tight truncate">AI Knowledge Base</div>
+        <div class="text-xs text-secondary leading-tight">Intelligent Assistant</div>
+      </div>
+    </div>
+    <div class="px-4 pt-4 pb-2 flex-shrink-0">
+      <a href="{{ url_for('chat.list_chats_view') }}"
+         class="flex items-center justify-center gap-2 w-full bg-primary text-on-primary rounded py-2.5 text-xs font-medium hover:bg-primary-container hover:text-on-primary-container transition-colors active:scale-[0.98]">
+        <span class="material-symbols-outlined leading-none" style="font-size:16px">add</span>New Chat
+      </a>
+    </div>
+    <nav class="flex-1 px-3 py-2 space-y-0.5 overflow-y-auto">
+      <a href="{{ url_for('dashboard.index') }}"
+         class="flex items-center gap-3 px-3 py-2.5 rounded text-xs font-medium transition-colors
+                {% if request.endpoint == 'dashboard.index' %}bg-secondary-container text-on-secondary-container{% else %}text-secondary hover:bg-surface-container-high{% endif %}">
+        <span class="material-symbols-outlined leading-none" style="font-size:20px">dashboard</span>Dashboard
+      </a>
+      <a href="{{ url_for('documents.list_documents_view') }}"
+         class="flex items-center gap-3 px-3 py-2.5 rounded text-xs font-medium transition-colors
+                {% if request.endpoint == 'documents.list_documents_view' %}bg-secondary-container text-on-secondary-container{% else %}text-secondary hover:bg-surface-container-high{% endif %}">
+        <span class="material-symbols-outlined leading-none" style="font-size:20px">description</span>Documents
+      </a>
+      <a href="{{ url_for('chat.list_chats_view') }}"
+         class="flex items-center gap-3 px-3 py-2.5 rounded text-xs font-medium transition-colors
+                {% if request.endpoint in ['chat.list_chats_view', 'chat.new_chat', 'chat.view_chat'] %}bg-secondary-container text-on-secondary-container{% else %}text-secondary hover:bg-surface-container-high{% endif %}">
+        <span class="material-symbols-outlined leading-none" style="font-size:20px">chat</span>Chats
+      </a>
+      <div class="pt-3">
+        <form action="{{ url_for('search.search') }}" method="get">
+          <div class="relative">
+            <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-secondary pointer-events-none leading-none" style="font-size:16px">search</span>
+            <input type="search" name="q" placeholder="Search…"
+                   value="{{ request.args.get('q', '') }}"
+                   class="w-full pl-9 pr-3 py-2 bg-surface-container text-xs text-on-surface placeholder-on-surface-variant rounded border border-outline-variant focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+          </div>
+        </form>
+      </div>
+    </nav>
+    <div class="px-4 py-4 border-t border-outline-variant flex-shrink-0">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <div class="w-7 h-7 rounded-full bg-surface-container flex items-center justify-center flex-shrink-0">
+            <span class="material-symbols-outlined text-secondary leading-none" style="font-size:16px">person</span>
+          </div>
+          <span class="text-xs font-medium text-on-surface truncate">{{ current_user.username }}</span>
+        </div>
+        <form method="post" action="{{ url_for('auth.logout') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" title="Logout"
+                  class="flex items-center justify-center w-8 h-8 rounded text-secondary hover:bg-error-container hover:text-on-error-container transition-colors">
+            <span class="material-symbols-outlined leading-none" style="font-size:18px">logout</span>
+          </button>
+        </form>
+      </div>
+    </div>
+  </aside>
+
+  {# Mobile overlay and header #}
+  <div id="sidebar-overlay" class="fixed inset-0 bg-black/30 z-30 hidden"></div>
+  <header class="md:hidden fixed top-0 left-0 right-0 h-14 bg-surface-container-lowest border-b border-outline-variant flex items-center px-4 gap-3 z-20">
+    <button id="sidebar-toggle" aria-label="Open menu"
+            class="flex items-center justify-center w-9 h-9 rounded text-secondary hover:bg-surface-container transition-colors">
+      <span class="material-symbols-outlined" style="font-size:22px">menu</span>
+    </button>
+    <div class="flex items-center gap-2">
+      <span class="material-symbols-outlined text-primary leading-none" style="font-size:20px;font-variation-settings:'FILL' 1">auto_awesome</span>
+      <span class="text-sm font-semibold text-primary">AI Knowledge Base</span>
+    </div>
+  </header>
+{% endif %}
+
+{# ── Main content — one block, conditional wrapper classes ── #}
+<div class="{% if current_user.is_authenticated %}md:ml-64 min-h-screen{% else %}min-h-screen flex items-center justify-center p-4{% endif %}">
+  <div class="{% if current_user.is_authenticated %}pt-14 md:pt-0 px-5 py-6 md:px-8 md:py-8 max-w-5xl mx-auto w-full{% else %}w-full max-w-md{% endif %}">
+    {% include 'partials/_flash.html' %}
+    {% block content %}{% endblock %}
+  </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

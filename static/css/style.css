@@ -1,0 +1,18 @@
+/* Custom scrollbar — chat window */
+.custom-scrollbar::-webkit-scrollbar { width: 6px; }
+.custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+.custom-scrollbar::-webkit-scrollbar-thumb { background: #c3c5d9; border-radius: 10px; }
+.custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #737688; }
+
+/* Native <dialog> backdrop */
+dialog::backdrop { background: rgba(0, 0, 0, 0.3); }
+
+/* Screen-reader only utility (for hidden file input label) */
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0;
+  margin: -1px; overflow: hidden; clip: rect(0,0,0,0);
+  white-space: nowrap; border: 0;
+}
+
+/* Ensure Material Symbols align with text */
+.material-symbols-outlined { vertical-align: middle; }

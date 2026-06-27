@@ -1,0 +1,26 @@
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div class="mb-5 space-y-2">
+      {% for category, message in messages %}
+      <div role="alert"
+           class="flex items-start gap-3 px-4 py-3 rounded-lg border text-sm
+                  {% if category == 'success' %}bg-secondary-container text-on-secondary-container border-outline-variant
+                  {% elif category == 'danger' or category == 'error' %}bg-error-container text-on-error-container border-outline-variant
+                  {% elif category == 'warning' %}bg-[#fef9c3] text-[#78350f] border-[#fde68a]
+                  {% else %}bg-surface-container text-on-surface border-outline-variant{% endif %}">
+        <span class="material-symbols-outlined text-base flex-shrink-0 mt-0.5">
+          {% if category == 'success' %}check_circle
+          {% elif category == 'danger' or category == 'error' %}error
+          {% elif category == 'warning' %}warning
+          {% else %}info{% endif %}
+        </span>
+        <span class="flex-1">{{ message }}</span>
+        <button data-flash-dismiss aria-label="Dismiss"
+                class="flex-shrink-0 opacity-60 hover:opacity-100 transition-opacity">
+          <span class="material-symbols-outlined text-base">close</span>
+        </button>
+      </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}

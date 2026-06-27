@@ -1,0 +1,13 @@
+.env
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.db
+instance/*.db
+uploads/*
+!uploads/.gitkeep
+.vscode/
+.idea/
+.DS_Store
+design_reference/

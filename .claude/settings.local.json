@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell(New-Item -ItemType Directory -Force \"C:\\\\Users\\\\Aryan Sharma\\\\OneDrive\\\\Desktop\\\\code\\\\AI knowledge base\\\\templates\\\\errors\")",
+      "Bash(python -c \"import zipfile; z = zipfile.ZipFile\\(r'C:\\\\Users\\\\Aryan Sharma\\\\Downloads\\\\stitch_ai_document_chat.zip'\\); print\\('\\\\n'.join\\(z.namelist\\(\\)\\)\\)\")",
+      "Bash(dir \"C:\\\\dev\\\\AI-knowledge-base\")",
+      "Bash(.venv/Scripts/python.exe -c \"from app import create_app; app = create_app\\(\\); print\\('App created OK'\\); [print\\(rule\\) for rule in app.url_map.iter_rules\\(\\)]\")",
+      "Bash(.venv/Scripts/python.exe app.py)",
+      "Bash(ping -n 3 127.0.0.1)",
+      "Bash(curl -s -o nul -w \"%{http_code}\" http://127.0.0.1:5000/login)",
+      "PowerShell(Stop-Process -Name python -Force -ErrorAction SilentlyContinue)"
+    ]
+  }
+}

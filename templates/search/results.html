@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}Search — AI Knowledge Base{% endblock %}
+{% block content %}
+
+<div class="mb-7">
+  <h2 class="text-[28px] font-semibold text-on-surface tracking-tight leading-tight">Search</h2>
+</div>
+
+<form method="get" action="{{ url_for('search.search') }}" class="mb-6">
+  <div class="relative">
+    <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-secondary pointer-events-none leading-none" style="font-size:20px">search</span>
+    <input type="search" name="q" placeholder="Search documents and chats…"
+           value="{{ query }}" autofocus
+           class="w-full pl-11 pr-28 py-3 bg-surface-container-lowest border border-outline-variant rounded-xl text-sm text-on-surface placeholder-on-surface-variant focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition-colors">
+    <button type="submit"
+            class="absolute right-2 top-1/2 -translate-y-1/2 bg-primary text-on-primary px-4 py-1.5 rounded text-xs font-medium hover:bg-primary-container hover:text-on-primary-container transition-colors">
+      Search
+    </button>
+  </div>
+</form>
+
+{% if query %}
+  {% set total = results.documents | length + results.chats | length %}
+  <p class="text-xs text-secondary mb-6">
+    {{ total }} result{{ 's' if total != 1 }} for <strong class="text-on-surface font-medium">{{ query }}</strong>
+  </p>
+
+  {# Documents section #}
+  <div class="mb-7">
+    <div class="flex items-center gap-2 mb-3">
+      <h3 class="text-sm font-semibold text-on-surface">Documents</h3>
+      <span class="px-2 py-0.5 rounded-full bg-surface-container text-xs font-medium text-secondary">{{ results.documents | length }}</span>
+    </div>
+    {% if results.documents %}
+    <div class="bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden divide-y divide-outline-variant">
+      {% for doc in results.documents %}
+      <a href="{{ url_for('chat.new_chat') }}?doc={{ doc.id }}"
+         class="flex items-center gap-4 px-5 py-4 hover:bg-surface-container-low transition-colors">
+        <span class="material-symbols-outlined text-secondary leading-none flex-shrink-0" style="font-size:22px">description</span>
+        <div class="flex-1 min-w-0">
+          <div class="text-sm font-medium text-on-surface truncate">{{ doc.display_name }}</div>
+          <div class="text-xs font-mono text-secondary mt-0.5">
+            {{ (doc.filesize / 1024) | round(1) }} KB &bull; {{ doc.upload_date.strftime('%b %d, %Y') }}
+          </div>
+        </div>
+        <span class="material-symbols-outlined text-secondary leading-none flex-shrink-0" style="font-size:18px">chevron_right</span>
+      </a>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="text-sm text-secondary">No matching documents.</p>
+    {% endif %}
+  </div>
+
+  {# Chats section #}
+  <div>
+    <div class="flex items-center gap-2 mb-3">
+      <h3 class="text-sm font-semibold text-on-surface">Chats</h3>
+      <span class="px-2 py-0.5 rounded-full bg-surface-container text-xs font-medium text-secondary">{{ results.chats | length }}</span>
+    </div>
+    {% if results.chats %}
+    <div class="bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden divide-y divide-outline-variant">
+      {% for chat in results.chats %}
+      <a href="{{ url_for('chat.view_chat', chat_id=chat.id) }}"
+         class="flex items-center gap-4 px-5 py-4 hover:bg-surface-container-low transition-colors">
+        <span class="material-symbols-outlined text-secondary leading-none flex-shrink-0" style="font-size:22px">chat</span>
+        <div class="flex-1 min-w-0">
+          <div class="text-sm font-medium text-on-surface truncate">{{ chat.title }}</div>
+          <div class="text-xs text-secondary mt-0.5 flex items-center gap-1">
+            <span class="material-symbols-outlined leading-none" style="font-size:13px">description</span>
+            <span class="truncate">{{ chat.document.display_name }}</span>
+            <span>&bull;</span>
+            <span class="flex-shrink-0">{{ chat.updated_at.strftime('%b %d, %Y') }}</span>
+          </div>
+        </div>
+        <span class="material-symbols-outlined text-secondary leading-none flex-shrink-0" style="font-size:18px">chevron_right</span>
+      </a>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="text-sm text-secondary">No matching chats.</p>
+    {% endif %}
+  </div>
+
+{% else %}
+<div class="flex flex-col items-center text-center py-16">
+  <span class="material-symbols-outlined text-outline mb-4" style="font-size:52px">search</span>
+  <h3 class="text-base font-semibold text-on-surface mb-1">Enter a search term</h3>
+  <p class="text-sm text-secondary">Search across your documents and chat history.</p>
+</div>
+{% endif %}
+
+{% endblock %}

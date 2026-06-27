@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}413 — File Too Large{% endblock %}
+{% block content %}
+<div class="flex flex-col items-center text-center py-16">
+  <span class="material-symbols-outlined text-outline mb-4" style="font-size:56px">folder_off</span>
+  <h2 class="text-xl font-semibold text-on-surface mb-2">File too large</h2>
+  <p class="text-sm text-secondary mb-6">The file exceeds the 20 MB limit. Please upload a smaller file.</p>
+  <a href="{{ url_for('documents.list_documents_view') }}"
+     class="bg-primary text-on-primary px-5 py-2.5 rounded text-sm font-medium hover:bg-primary-container hover:text-on-primary-container transition-colors">
+    Back to Documents
+  </a>
+</div>
+{% endblock %}

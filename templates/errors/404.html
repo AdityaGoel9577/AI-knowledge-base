@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}404 — Not Found{% endblock %}
+{% block content %}
+<div class="flex flex-col items-center text-center py-16">
+  <span class="material-symbols-outlined text-outline mb-4" style="font-size:56px">search_off</span>
+  <h2 class="text-xl font-semibold text-on-surface mb-2">Page not found</h2>
+  <p class="text-sm text-secondary mb-6">The page you're looking for doesn't exist or you don't have access to it.</p>
+  <a href="{{ url_for('dashboard.index') }}"
+     class="bg-primary text-on-primary px-5 py-2.5 rounded text-sm font-medium hover:bg-primary-container hover:text-on-primary-container transition-colors">
+    Go to Dashboard
+  </a>
+</div>
+{% endblock %}
